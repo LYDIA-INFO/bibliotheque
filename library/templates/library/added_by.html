@@ -1,0 +1,1 @@
+<div class="small fw-normal text-secondary">Ajouté par {% if obj.created_by %}{{ obj.created_by.get_full_name|default:obj.created_by.username }}{% else %}une personne inconnue{% endif %}</div>

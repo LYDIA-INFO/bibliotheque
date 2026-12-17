@@ -1,0 +1,38 @@
+{% extends "library/layout.html" %}
+{% block title %}Lecteurs{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div><h1 class="mb-0">Les lecteurs</h1><div class="text-secondary">{{ readers|length }} au total</div></div>
+  <a class="btn btn-primary" href="{% url 'library:reader_create' %}">Ajouter un lecteur</a>
+</div>
+<div class="row g-3">
+  {% for reader in readers %}
+  <div class="col-lg-6">
+    <div class="panel p-3 h-100">
+      <h2 class="h5">{{ reader.name }}
+        {% if reader.user.is_staff %}<span class="badge text-bg-danger">Admin</span>
+        {% elif reader.user %}<span class="badge text-bg-success">Utilisateur</span>
+        {% else %}<span class="badge text-bg-secondary">Sans compte</span>{% endif %}</h2>
+      {% if not reader.user and request.session.admin %}
+      <a class="btn btn-sm btn-primary mb-2" href="{% url 'library:reader_account' reader.pk %}">Ajouter un compte à ce lecteur</a>
+      {% endif %}
+      <div class="small text-secondary mb-2">{{ reader.email }}</div>
+      {% include "library/added_by.html" with obj=reader %}
+      {% if reader.user == user or request.session.admin %}
+      {% for book in reader.loans.all %}<div class="mb-2">Emprunt : <strong>{{ book.title }}</strong>{% include "library/loan_bar.html" %}</div>{% endfor %}
+      {% endif %}
+      <p class="fw-semibold mb-2">Livres lus : {{ reader.books.all|length }}</p>
+      <ul class="mb-0">
+        {% for book in reader.books.all %}
+        <li>{{ book.title }} <span class="text-secondary">de {{ book.author }}</span></li>
+        {% empty %}
+        <li class="text-secondary">Aucun livre lu pour le moment.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+  {% empty %}
+  <div class="col-12"><div class="panel p-4 text-center">Aucun lecteur n’est enregistré.</div></div>
+  {% endfor %}
+</div>
+{% endblock %}

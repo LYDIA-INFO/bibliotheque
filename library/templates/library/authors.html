@@ -1,0 +1,20 @@
+{% extends "library/layout.html" %}
+{% block title %}Auteurs{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div><h1 class="mb-0">Les auteurs</h1><div class="text-secondary">{{ authors|length }} au total</div></div>
+  {% if request.session.admin %}<a class="btn btn-primary" href="{% url 'library:author_create' %}">Ajouter un auteur</a>{% endif %}
+</div>
+<div class="row g-3">
+  {% for author in authors %}
+  <div class="col-sm-6 col-xl-4">
+    <div class="panel p-3 d-flex align-items-center gap-3 h-100">
+      <div class="initials">{{ author.first_name|first }}{{ author.last_name|first }}</div>
+      <div><div class="fw-semibold">{{ author.last_name }}</div>{{ author.first_name }}<div class="small text-secondary">{{ author.nationality }}{% if author.birth_date %} · {{ author.birth_date|date:"Y" }}{% endif %}</div><div class="small">{{ author.biography|truncatewords:15 }}</div>{% include "library/added_by.html" with obj=author %}</div>
+    </div>
+  </div>
+  {% empty %}
+  <div class="col-12"><div class="panel p-4 text-center">Aucun auteur n’est enregistré.</div></div>
+  {% endfor %}
+</div>
+{% endblock %}

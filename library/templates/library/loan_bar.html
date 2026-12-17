@@ -1,0 +1,10 @@
+<div class="my-1" style="min-width:11rem">
+  <div class="small {% if book.days_left < 0 %}text-danger fw-bold{% endif %}">
+    {% if book.days_left < 0 %}En retard de {{ book.late_days }} jour{{ book.late_days|pluralize }}
+    {% else %}{{ book.days_left }} jour{{ book.days_left|pluralize }} restant{{ book.days_left|pluralize }} pour le rendre{% endif %}
+  </div>
+  <div class="progress" style="height:.5rem">
+    <div class="progress-bar {% if book.days_left < 0 %}bg-danger{% elif book.days_left <= 3 %}bg-warning{% else %}bg-success{% endif %}"
+         style="width:{% if book.days_left < 0 %}100{% else %}{{ book.time_percent }}{% endif %}%"></div>
+  </div>
+</div>

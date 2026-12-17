@@ -1,0 +1,35 @@
+{% extends "library/layout.html" %}
+{% block title %}Livres{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div><h1 class="mb-0">Les livres</h1><div class="text-secondary">{{ books|length }} au catalogue</div></div>
+  {% if request.session.admin %}<a class="btn btn-primary" href="{% url 'library:book_create' %}">Ajouter un livre</a>{% endif %}
+</div>
+{% if books %}
+<div class="panel p-2 table-responsive">
+  <table class="table table-hover align-middle mb-0">
+    <thead><tr><th>Titre</th><th>Auteur</th><th>Année</th><th>Lecteurs</th><th>Emprunt</th></tr></thead>
+    <tbody>
+      {% for book in books %}
+      <tr>
+        <td class="fw-semibold">{{ book.title }}<div class="small fw-normal text-secondary">{{ book.genre }}{% if book.pages %} · {{ book.pages }} pages{% endif %}</div><div class="small fw-normal">{{ book.summary|truncatewords:15 }}</div>{% include "library/added_by.html" with obj=book %}</td>
+        <td>{{ book.author }}</td>
+        <td>{{ book.year }}</td>
+        <td>{% for reader in book.readers.all %}<span class="tag">{{ reader.name }}</span>{% empty %}<span class="text-secondary">Aucun lecteur</span>{% endfor %}</td>
+        <td>
+          {% if book.borrower %}<div class="small">Emprunté par <strong>{{ book.borrower.name }}</strong></div>{% endif %}
+          {% if book.borrower and book.borrower.user == user or book.borrower and request.session.admin %}{% include "library/loan_bar.html" %}{% endif %}
+          {% if not user.is_authenticated %}<a href="{% url 'library:login' %}">Se connecter</a>
+          {% elif book.borrower and book.borrower.user != user %}<span class="text-secondary">Indisponible</span>
+          {% else %}<form method="post" action="{% url 'library:borrow' book.pk %}">{% csrf_token %}
+            <button class="btn btn-sm btn-primary">{% if book.borrower %}Rendre{% else %}Emprunter{% endif %}</button></form>{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="panel p-4 text-center">Aucun livre n’est enregistré. Créez d’abord un auteur, puis un livre.</div>
+{% endif %}
+{% endblock %}

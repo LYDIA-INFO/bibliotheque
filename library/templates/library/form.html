@@ -1,0 +1,23 @@
+{% extends "library/layout.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="panel p-4 col-xl-9 mx-auto">
+  <h1 class="h3 mb-3">{{ title }}</h1>
+  {% if notice %}<div class="alert alert-warning">{{ notice }}</div>{% endif %}
+  <form method="post" novalidate>
+    {% csrf_token %}
+    <div class="text-danger">{{ form.non_field_errors }}</div>
+    <div class="row g-3">
+      {% for field in form %}
+      <div class="{% if field.name in 'biography summary books' %}col-12{% else %}col-md-6{% endif %}">
+        <label class="form-label fw-semibold" for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        <div class="form-text">{{ field.help_text|safe }}</div>
+        <div class="text-danger small">{{ field.errors }}</div>
+      </div>
+      {% endfor %}
+    </div>
+    <button class="btn btn-primary mt-3">Valider</button>
+  </form>
+</div>
+{% endblock %}
